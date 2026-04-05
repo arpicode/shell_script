@@ -1,0 +1,30 @@
+#!/bin/bash
+
+fresh=false
+if [[ "$1" == "--fresh" ]]; then
+    fresh=true
+fi
+
+count=0
+skipped=0
+
+find . -type f -iname '*.png' | while IFS= read -r png; do
+    webp="${png%.*}.webp"
+
+    if [[ -f "$webp" && "$fresh" == false ]]; then
+        ((skipped++))
+        echo "SKIP: $png (webp exists)"
+        continue
+    fi
+
+    echo "CONVERT: $png -> $webp"
+    cwebp -q 90 -m 6 "$png" -o "$webp"
+
+    if [[ $? -eq 0 ]]; then
+        ((count++))
+    else
+        echo "ERROR: failed to convert $png"
+    fi
+done
+
+echo "Done. Converted: $count, Skipped: $skipped"
